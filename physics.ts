@@ -160,6 +160,7 @@ namespace Harmonics {
                 playerHolding[index] = false
                 playerHolding[other] = true
                 coreHeldBy = other
+                recordCorePass()
                 playChime(392, 180)
             } else {
                 // A press away from the partner or plate drops the core.

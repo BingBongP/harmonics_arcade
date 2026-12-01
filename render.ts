@@ -10,16 +10,17 @@ namespace Harmonics {
     function drawMenu(): void {
         backgroundImage.fill(12)
         addStars()
-        backgroundImage.fillRect(14, 17, 132, 2, 8)
-        backgroundImage.fillRect(22, 44, 116, 1, 9)
-        backgroundImage.print("HARMONICS", 40, 24, 1)
-        backgroundImage.print("TWO LIGHTS, ONE QUIET WORLD", 13, 34, 9)
-        backgroundImage.print("MODE: " + (selectedMode == 1 ? "SOLO" : "TWO PLAYERS"), 39, 54, 5)
-        backgroundImage.print("LEFT / RIGHT: MODE", 31, 66, 1)
-        backgroundImage.print("MOOD: " + moodName(moodIndex), 35, 78, 9)
-        backgroundImage.print("UP / DOWN: MOOD", 36, 89, 1)
-        backgroundImage.print("A: START   B: SOUND", 29, 104, 5)
-        backgroundImage.print(soundEnabled ? "SOUND ON" : "SOUND OFF", 62, 113, 1)
+        backgroundImage.fillRect(14, 8, 132, 2, 8)
+        printCentered("HARMONICS", 14, 1)
+        printCentered("TWO LIGHTS,", 25, 9)
+        printCentered("ONE QUIET WORLD", 34, 9)
+        backgroundImage.fillRect(22, 45, 116, 1, 9)
+        printCentered("MODE: " + (selectedMode == 1 ? "SOLO" : "TWO PLAYERS"), 51, 5)
+        printCentered("LEFT / RIGHT: MODE", 61, 1)
+        printCentered("MOOD: " + moodName(moodIndex), 73, 9)
+        printCentered("UP / DOWN: MOOD", 83, 1)
+        printCentered("A: START   B: SOUND", 97, 5)
+        printCentered(soundEnabled ? "SOUND ON" : "SOUND OFF", 107, 1)
     }
 
     function drawPlatform(r: Rect, color: number, thickFloor: boolean): void {
@@ -93,7 +94,7 @@ namespace Harmonics {
             Math.round(cx - radius), Math.round(cy - radius), size, size, 1
         )
         backgroundImage.fillRect(cx - 2, cy - 2, 5, 5, breathingHeld() ? 5 : 9)
-        backgroundImage.print(inhale ? "BREATHE IN" : "BREATHE OUT", 52, 72, 1)
+        printCentered(inhale ? "BREATHE IN" : "BREATHE OUT", 72, 1)
         backgroundImage.drawRect(48, 87, 64, 4, 1)
         backgroundImage.fillRect(49, 88, Math.round(62 * fogProgress), 2, 5)
     }
@@ -129,6 +130,9 @@ namespace Harmonics {
             drawBreathingGuide()
         }
 
+        // Keep the fog out of the HUD rows; the hint text shares the fog color.
+        if (roomIndex == 0 && fogProgress < 1) backgroundImage.fillRect(50, 0, 60, 37, 12)
+
         // Draw the HUD after the fog veil so its text stays readable.
         backgroundImage.print(
             (roomIndex + 1) + "/3 " + roomName(roomIndex), 2, 2, 1
@@ -138,11 +142,12 @@ namespace Harmonics {
 
         if (mode == 1) {
             backgroundImage.print("ACTIVE: " + (activePlayer == 0 ? "LUMI" : "NOX"), 2, 28, 5)
-            backgroundImage.print("MENU: SWITCH", 106, 2, 1)
+            printRight("MENU: SWITCH", 2, 1)
         } else {
-            backgroundImage.print("P1: LUMI  P2: NOX", 2, 28, 5)
-            backgroundImage.print("MENU: RESET", 105, 2, 1)
+            backgroundImage.print("P1 LUMI  P2 NOX", 2, 28, 5)
+            printRight("MENU: RESET", 2, 1)
         }
+        printRight("SCORE: " + score, 28, 5)
 
         if (exitTimer > 0) {
             backgroundImage.fillRect(72, 116, Math.round(16 * Math.min(1, exitTimer / 0.9)), 2, 5)
@@ -152,35 +157,99 @@ namespace Harmonics {
     function drawEnd(): void {
         backgroundImage.fill(12)
         addStars()
-        backgroundImage.print("YOU MADE IT THROUGH", 17, 25, 1)
-        backgroundImage.print("EVERY ROOM IS EASIER", 25, 43, 9)
-        backgroundImage.print("WHEN IT IS SHARED.", 32, 53, 9)
-        backgroundImage.print("HOW DO YOU FEEL NOW?", 23, 72, 1)
-        backgroundImage.print("MOOD: " + moodName(moodIndex), 42, 85, 5)
-        backgroundImage.print("LEFT / RIGHT: CHOOSE", 25, 97, 1)
-        backgroundImage.print("A: CONFIRM  B: MENU", 24, 108, 9)
+        printCentered("YOU MADE IT THROUGH", 12, 1)
+        printCentered("SCORE: " + score, 23, 5)
+        printCentered("EVERY ROOM IS EASIER", 38, 9)
+        printCentered("WHEN IT IS SHARED.", 48, 9)
+        printCentered("HOW DO YOU FEEL NOW?", 66, 1)
+        printCentered("MOOD: " + moodName(moodIndex), 78, 5)
+        printCentered("LEFT / RIGHT: CHOOSE", 92, 1)
+        printCentered("A: CONFIRM  B: MENU", 106, 9)
     }
 
     function drawThanks(): void {
         backgroundImage.fill(12)
         addStars()
-        backgroundImage.print("THANKS FOR CHECKING IN", 14, 32, 1)
-        if (preMood < 0) {
-            backgroundImage.print("TAKE THINGS AT YOUR PACE.", 12, 56, 9)
+        printCentered("THANKS FOR CHECKING IN", 32, 1)
+        if (preMood < 0 || moodIndex < 0) {
+            printCentered("TAKE THINGS AT YOUR PACE.", 56, 9)
         } else if (endMoodIndex == 0) {
-            backgroundImage.print("GLAD THINGS FEEL LIGHTER.", 12, 56, 9)
+            printCentered("GLAD THINGS FEEL LIGHTER.", 56, 9)
         } else if (endMoodIndex == 1) {
-            backgroundImage.print("THE SAME IS OKAY, TOO.", 15, 56, 9)
+            printCentered("THE SAME IS OKAY, TOO.", 56, 9)
         } else {
-            backgroundImage.print("THANKS FOR BEING HONEST.", 10, 56, 9)
+            printCentered("THANKS FOR BEING HONEST.", 56, 9)
         }
-        backgroundImage.print("A: BACK TO MENU", 39, 91, 5)
+        printCentered("A: BACK TO MENU", 91, 5)
+    }
+
+    function printCentered(text: string, y: number, color: number): void {
+        backgroundImage.print(text, Math.max(0, Math.idiv(SCREEN_W - text.length * 6, 2)), y, color)
+    }
+
+    function printRight(text: string, y: number, color: number): void {
+        backgroundImage.print(text, SCREEN_W - 2 - text.length * 6, y, color)
+    }
+
+    function drawTutorial(): void {
+        backgroundImage.fill(12)
+        printCentered("HOW TO PLAY", 4, 1)
+        backgroundImage.fillRect(22, 14, 116, 1, 9)
+        printCentered("GET BOTH LIGHTS TO THE", 18, 1)
+        printCentered("EXIT TO CLEAR A ROOM.", 27, 1)
+        printCentered("D-PAD: MOVE   UP: JUMP", 39, 9)
+        printCentered("A: GRAB / PASS / PLACE", 48, 9)
+        if (selectedMode == 1) {
+            printCentered("MENU: SWITCH LIGHT", 57, 9)
+            printCentered("B + MENU: RESET ROOM", 66, 9)
+        } else {
+            printCentered("P2 USES THEIR OWN PAD", 57, 9)
+            printCentered("MENU: RESET ROOM", 66, 9)
+        }
+        printCentered("ROOM 1: HOLD B TO", 78, 1)
+        printCentered("BREATHE IN, LET GO OUT", 87, 1)
+        printCentered("CLEAR FAST FOR MORE POINTS", 98, 5)
+        printCentered("A: BEGIN   B: BACK", 110, 5)
+    }
+
+    function drawAgreement(): void {
+        backgroundImage.fill(12)
+        addStars()
+        printCentered("USER AGREEMENT", 4, 1)
+        backgroundImage.fillRect(22, 14, 116, 1, 9)
+        printCentered("THIS GAME COLLECTS", 24, 1)
+        printCentered("GAMEPLAY DATA FOR", 34, 1)
+        printCentered("ANALYTICS TO HELP US", 44, 1)
+        printCentered("IMPROVE IT.", 54, 1)
+        printCentered("YOU CAN STILL PLAY", 70, 9)
+        printCentered("IF YOU SAY NO.", 80, 9)
+        printCentered("A: I AGREE  B: NO THANKS", 104, 5)
+    }
+
+    function drawConsent(): void {
+        backgroundImage.fill(12)
+        addStars()
+        printCentered("BEFORE YOU PLAY", 8, 1)
+        backgroundImage.fillRect(22, 18, 116, 1, 9)
+        printCentered("THIS GAME COLLECTS", 26, 1)
+        printCentered("GAMEPLAY DATA FOR", 36, 1)
+        printCentered("ANALYTICS TO HELP US", 46, 1)
+        printCentered("IMPROVE IT.", 56, 1)
+        printCentered("YOU CAN STILL PLAY", 72, 9)
+        printCentered("IF YOU SAY NO.", 82, 9)
+        printCentered("A: AGREE   B: NO THANKS", 104, 5)
     }
 
     export function render(): void {
         if (!backgroundImage) return
 
-        if (gameState == "menu") {
+        if (gameState == "consent") {
+            drawConsent()
+        } else if (gameState == "agreement") {
+            drawAgreement()
+        } else if (gameState == "tutorial") {
+            drawTutorial()
+        } else if (gameState == "menu") {
             drawMenu()
         } else if (gameState == "play") {
             drawGame()

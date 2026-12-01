@@ -8,6 +8,12 @@ namespace Harmonics {
         scene.setBackgroundImage(backgroundImage)
         registerControls()
 
+        // Only ask for analytics consent once; reuse the saved answer afterwards.
+        if (settings.exists("analyticsConsent")) {
+            analyticsConsent = settings.readNumber("analyticsConsent") == 1
+            gameState = "menu"
+        }
+
         lastTick = control.millis()
         game.onUpdate(function () {
             let now = control.millis()

@@ -33,11 +33,20 @@ namespace Harmonics {
         })
 
         controller.A.onEvent(ControllerButtonEvent.Pressed, function () {
-            if (gameState == "menu") {
+            if (gameState == "consent") {
+                setAnalyticsConsent(true)
+            } else if (gameState == "menu") {
+                // Always ask for analytics consent before the tutorial.
+                gameState = "agreement"
+            } else if (gameState == "agreement") {
+                setAnalyticsConsent(true)
+                gameState = "tutorial"
+            } else if (gameState == "tutorial") {
                 startGame()
             } else if (gameState == "play") {
                 shareCore(mode == 1 ? activePlayer : 0)
             } else if (gameState == "end") {
+                recordEndMood(moodIndex)
                 if (preMood < 0) {
                     gameState = "thanks"
                 } else if (moodIndex < preMood) {
@@ -56,7 +65,14 @@ namespace Harmonics {
         })
 
         controller.B.onEvent(ControllerButtonEvent.Pressed, function () {
-            if (gameState == "menu") {
+            if (gameState == "consent") {
+                setAnalyticsConsent(false)
+            } else if (gameState == "agreement") {
+                setAnalyticsConsent(false)
+                gameState = "tutorial"
+            } else if (gameState == "tutorial") {
+                gameState = "menu"
+            } else if (gameState == "menu") {
                 soundEnabled = !soundEnabled
             } else if (gameState == "end") {
                 showMenu()
@@ -80,16 +96,25 @@ namespace Harmonics {
         })
     }
 
+    export function setAnalyticsConsent(agreed: boolean): void {
+        analyticsConsent = agreed
+        settings.writeNumber("analyticsConsent", agreed ? 1 : 0)
+        gameState = "menu"
+    }
+
     export function startGame(): void {
         mode = selectedMode
         preMood = moodIndex
         gameState = "play"
+        startScoring()
         createActors()
         loadRoom(0)
         playChime(440, 180)
     }
 
     export function finishGame(): void {
+        saveRunAnalytics()
+        printRunStats()
         gameState = "end"
         moodIndex = 0
         endMoodIndex = moodIndex

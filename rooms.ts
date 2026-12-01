@@ -115,6 +115,7 @@ namespace Harmonics {
     }
 
     export function nextRoom(): void {
+        recordRoomClear()
         if (roomIndex < 2) {
             loadRoom(roomIndex + 1)
             playChime(660, 180)
@@ -124,6 +125,7 @@ namespace Harmonics {
     }
 
     export function restartRoom(): void {
+        recordRestart()
         loadRoom(roomIndex)
     }
 }
