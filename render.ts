@@ -11,7 +11,7 @@ namespace Harmonics {
         backgroundImage.fill(12)
         addStars()
         backgroundImage.fillRect(14, 8, 132, 2, 8)
-        printCentered("HARMONICS: LIGHTS OUT", 14, 1)
+        printCentered("HARMONICS", 14, 1)
         printCentered("TWO LIGHTS,", 25, 9)
         printCentered("ONE QUIET WORLD", 34, 9)
         backgroundImage.fillRect(22, 45, 116, 1, 9)
@@ -99,77 +99,6 @@ namespace Harmonics {
         backgroundImage.fillRect(49, 88, Math.round(62 * fogProgress), 2, 5)
     }
 
-    // ---------------- LIGHTS OUT ----------------
-    // The whole world is pitch black. Only Lumi, Nox, the core and the
-    // exit portal glow, each lighting a circle with a soft dithered edge.
-    const LIGHT_RADIUS = 22
-    const LIGHT_SOFT = 5
-
-    function litSpans(y: number, extra: number, xs: number[], ys: number[], rs: number[]): number[][] {
-        let spans: number[][] = []
-        for (let i = 0; i < xs.length; i++) {
-            let r = rs[i] + extra
-            let dy = y - ys[i]
-            if (dy * dy <= r * r) {
-                let half = Math.floor(Math.sqrt(r * r - dy * dy))
-                spans.push([Math.round(xs[i]) - half, Math.round(xs[i]) + half])
-            }
-        }
-        spans.sort((a, b) => a[0] - b[0])
-        let merged: number[][] = []
-        for (let s of spans) {
-            if (merged.length > 0 && s[0] <= merged[merged.length - 1][1] + 1) {
-                merged[merged.length - 1][1] = Math.max(merged[merged.length - 1][1], s[1])
-            } else {
-                merged.push([s[0], s[1]])
-            }
-        }
-        return merged
-    }
-
-    function inSpans(x: number, spans: number[][]): boolean {
-        for (let s of spans) {
-            if (x >= s[0] && x <= s[1]) return true
-        }
-        return false
-    }
-
-    function drawDarkness(): void {
-        let xs: number[] = []
-        let ys: number[] = []
-        let rs: number[] = []
-        for (let i = 0; i < playerX.length; i++) {
-            xs.push(playerX[i] + PLAYER_W / 2)
-            ys.push(playerY[i] + PLAYER_H / 2)
-            // In solo mode the light you control shines brighter.
-            rs.push(mode == 1 && i != activePlayer ? LIGHT_RADIUS - 8 : LIGHT_RADIUS)
-        }
-        if (coreSprite) {
-            xs.push(coreX)
-            ys.push(coreY)
-            rs.push(10)
-        }
-        if (exitRect.w > 0) {
-            // The exit portal pulses gently so you can spot it in the dark.
-            xs.push(exitRect.x + exitRect.w / 2)
-            ys.push(exitRect.y + exitRect.h / 2)
-            rs.push(8 + Math.round(Math.sin(control.millis() / 300) * 2))
-        }
-        for (let y = 0; y < SCREEN_H; y++) {
-            let outer = litSpans(y, LIGHT_SOFT, xs, ys, rs)
-            let inner = litSpans(y, 0, xs, ys, rs)
-            let x = 0
-            for (let s of outer) {
-                if (s[0] > x) backgroundImage.fillRect(x, y, s[0] - x, 1, 15)
-                for (let px = Math.max(0, s[0]); px <= Math.min(SCREEN_W - 1, s[1]); px++) {
-                    if ((px + y) % 2 == 0 && !inSpans(px, inner)) backgroundImage.setPixel(px, y, 15)
-                }
-                x = Math.max(x, s[1] + 1)
-            }
-            if (x < SCREEN_W) backgroundImage.fillRect(x, y, SCREEN_W - x, 1, 15)
-        }
-    }
-
     function drawGame(): void {
         backgroundImage.fill(12)
         backgroundImage.fillRect(0, 78, SCREEN_W, 42, 8)
@@ -188,7 +117,6 @@ namespace Harmonics {
 
         drawPlateAndGate()
         drawPortal()
-        drawDarkness()
 
         // The fog is a solid-color veil in Arcade. The original soft gradient
         // and animated particles are replaced with a lighter pixel overlay.
